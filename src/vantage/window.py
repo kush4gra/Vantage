@@ -361,7 +361,9 @@ class VantageWindow(Adw.ApplicationWindow):
                 return
             i = r.get_selected()
             val, _lbl = FAN_MODES[i]
-            if val == "2":
+            # Models with only Automatic and Dust Cleaning keep it selected, so that
+            # choosing Automatic is a change and stops it.
+            if val == "2" and len(FAN_MODES) > 2:
                 # Dust Cleaning is transient: EC runs the cycle then resets fan_mode
                 # in sysfs back to the previous value, so a normal refresh would
                 # immediately revert the combo. Run the command, show a toast, and
