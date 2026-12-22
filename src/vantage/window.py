@@ -857,6 +857,8 @@ class VantageWindow(Adw.ApplicationWindow):
         if getattr(self, "_batt_row", None) is not None:
             self._batt_row.set_subtitle(self._batt_text(self.backend.battery_info()))
         self._guard = False
+        if self._sni is not None:
+            self._sni.apply_state(state)
 
     def _toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg))
