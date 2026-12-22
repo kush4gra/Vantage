@@ -110,9 +110,11 @@ TOOL_TIMEOUT = 15
 
 
 def run(*args, timeout=None):
+    # Callers look for English words ("yes", "enabled") in the output.
+    env = dict(os.environ, LC_ALL="C")
     try:
         return subprocess.run(args, capture_output=True, text=True,
-                              check=False, timeout=timeout)
+                              check=False, timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         # Synthesize a failed result so callers see a clean reason instead of
         # whatever the killed child left on its stderr.
