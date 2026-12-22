@@ -262,6 +262,17 @@ def _rebuild_initramfs():
     return False
 
 
+def _apply(mode):
+    """Write or remove the files that select ``mode``."""
+    if mode == "integrated":
+        _persistenced("disable")
+        _write(BLACKLIST_PATH, BLACKLIST_CONTENT)
+        _write(UDEV_INTEGRATED_PATH, UDEV_INTEGRATED_CONTENT)
+    else:  # hybrid — revert to distro default
+        _remove_owned()
+        _persistenced("enable")
+
+
 def set_mode(mode):
     """Switch graphics mode (root only). Returns True on success.
 
@@ -278,12 +289,10 @@ def set_mode(mode):
     except OSError:
         log.warning("could not write dGPU marker %s", MARKER_PATH)
 
-    if mode == "integrated":
-        _persistenced("disable")
-        _write(BLACKLIST_PATH, BLACKLIST_CONTENT)
-        _write(UDEV_INTEGRATED_PATH, UDEV_INTEGRATED_CONTENT)
-    else:  # hybrid — revert to distro default
-        _remove_owned()
-        _persistenced("enable")
-
-    return _rebuild_initramfs()
+    previous = current_mode()
+    _apply(mode)
+    if _rebuild_initramfs():
+        return True
+    # The switch failed, so do not leave its files behind for the next boot.
+    _apply(previous)
+    return False
