@@ -66,6 +66,18 @@ FAN_MODES = [
 FAN_LABELS = {"133": "Super Silent", "0": "Super Silent", "1": "Standard",
               "2": "Dust Cleaning", "4": "Efficient Thermal Dissipation"}
 
+# On these IdeaPads the firmware starts dust cleaning for every value except 0
+# (https://bugzilla.kernel.org/show_bug.cgi?id=221353). It then reports 3, and
+# 5 later on, until 0 is written.
+try:
+    with open("/sys/class/dmi/id/product_name") as _file:
+        _product = _file.read().strip()
+except OSError:
+    _product = ""
+if _product in ("82X7", "82KU"):
+    FAN_MODES = [("0", "Automatic"), ("2", "Dust Cleaning")]
+    FAN_LABELS = {"133": "Automatic", "0": "Automatic", "2": "Dust Cleaning", "3": "Dust Cleaning", "5": "Dust Cleaning"}
+
 # ThinkPad manual fan levels (thinkpad_acpi /proc/acpi/ibm/fan), display order.
 FAN_LEVELS = hw.FAN_LEVELS
 
