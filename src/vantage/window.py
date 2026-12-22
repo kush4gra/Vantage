@@ -107,18 +107,19 @@ class VantageWindow(Adw.ApplicationWindow):
         # pkexec prompt.
         self.connect("map", lambda *_a: self.refresh())
 
-        # Single polkit prompt at launch; auth_admin_keep covers later writes.
-        GLib.idle_add(self._authenticate)
+        # Single polkit prompt when the window first opens; auth_admin_keep covers
+        # later writes. Starting in the tray at login must not ask for a password.
+        self._auth_handler = self.connect("map", self._authenticate)
 
         if self._config.get_run_in_background():
             GLib.idle_add(self._start_sni)
 
     # ---- auth ----------------------------------------------------------------
-    def _authenticate(self):
+    def _authenticate(self, *_args):
+        self.disconnect(self._auth_handler)
         # pkexec may block on a polkit prompt — run it off the main loop so the
         # window stays responsive while the password dialog is up.
         self.backend.call_async(self.backend.authenticate, self._on_authenticated)
-        return False
 
     def _on_authenticated(self, ok):
         if ok is not True:

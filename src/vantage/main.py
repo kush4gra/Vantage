@@ -48,7 +48,9 @@ class VantageApp(Adw.Application):
             # the guard inside it makes a second call a no-op.
             if self.win._sni is None:
                 GLib.idle_add(self.win._start_sni)
-            # Don't present the window — the user opens it via the tray icon.
+            # Don't present the window — the user opens it via the tray icon, or
+            # by starting Vantage again, which activates this instance.
+            self._tray_only = False
         else:
             self.win.present()
 
