@@ -411,12 +411,20 @@ class VantageWindow(Adw.ApplicationWindow):
             if self._guard:
                 return
             level = FAN_LEVELS[r.get_selected()]
+            held = self._fan_hold_level
+
+            def done(ok):
+                if ok is not True:
+                    # The write was refused: keep holding the level still in use.
+                    self._fan_hold_level = held
+                    self.refresh()
+                if self._fan_hold_level is None:
+                    self._stop_fan_hold()
+                else:
+                    self._start_fan_hold()
+
             self._fan_hold_level = None if level == "auto" else level
-            self.backend.call_async(lambda: self.backend.set_fan_level(level))
-            if level == "auto":
-                self._stop_fan_hold()
-            else:
-                self._start_fan_hold()
+            self.backend.call_async(lambda: self.backend.set_fan_level(level), done)
 
         row.connect("notify::selected", on_selected)
         group.add(row)
