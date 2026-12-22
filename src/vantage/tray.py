@@ -215,16 +215,13 @@ class VantageMenu:
     def rebuild(self):
         """Rebuild menu from current hardware state and notify the tray host.
 
-        get_state() spawns pactl/nmcli/powerprofilesctl, so gather it off the
-        main loop and apply the new tree once it returns.
+        The window reads the state off the main loop, updates its own controls
+        and passes the state on to apply_state(), so both always agree.
         """
-        self._backend.get_state_async(self._rebuild_with_state)
+        self._window_fn().refresh()
         return False   # safe for GLib.idle_add
 
-    def _rebuild_with_state(self, st):
-        if isinstance(st, BaseException):
-            log.error("tray state refresh failed: %s", st)
-            return
+    def apply_state(self, st):
         self._revision += 1
         self._next_id = 1
         self._id_to_action.clear()
@@ -571,6 +568,10 @@ class VantageSNI:
             Gio.bus_unown_name(self._owner_id)
             self._owner_id = 0
         self._conn = None
+
+    def apply_state(self, state):
+        """Show ``state`` (from Vantage.get_state()) in the menu."""
+        self._menu.apply_state(state)
 
     def notify_window_visibility_changed(self):
         """Call after window show/hide to refresh the Show/Hide menu label."""
