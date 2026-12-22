@@ -378,7 +378,10 @@ class VantageWindow(Adw.ApplicationWindow):
                 # write and may pass through unmapped intermediate values (e.g.
                 # "3"). An immediate refresh would read stale/garbage and revert
                 # the combo. Skip it — the UI already shows the right selection.
-                self.backend.call_async(lambda: self.backend.set_vpc("fan_mode", val))
+                # If the write was refused, nothing changed: show the old mode again.
+                self.backend.call_async(
+                    lambda: self.backend.set_vpc("fan_mode", val),
+                    lambda ok: None if ok is True else self.refresh())
 
         row.connect("notify::selected", on_selected)
         group.add(row)
